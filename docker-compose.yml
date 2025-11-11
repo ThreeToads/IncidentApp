@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+    container_name: incident_backend
+    command: sh -c "
+      python manage.py collectstatic --no-input &&
+      python manage.py makemigrations &&
+      python manage.py migrate &&
+      gunicorn incident_project.wsgi:application --bind 0.0.0.0:${BACKEND_PORT} --access-logfile -"
+    volumes:
+      - static_data:/app/static
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - postgres
+    networks:
+      - net
+
+  postgres:
+    image: postgres:15
+    container_name: incident_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: "/var/lib/postgresql/data/pgdata"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    env_file:
+      - .env
+    networks:
+      - net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+
+networks:
+  net:
+    driver: bridge
+
+volumes:
+  static_data:
+  db_data:
