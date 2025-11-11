@@ -1,0 +1,14 @@
+pip~=25.2
+attrs~=24.3.0
+Django~=5.2.7
+asgiref~=3.10.0
+sqlparse~=0.5.3
+psycopg2~=2.9.10
+numpy~=2.3.2
+djangorestframework~=3.16.1
+uritemplate~=4.1.1
+inflection~=0.5.1
+Pygments~=2.19.2
+pytz~=2024.2
+gunicorn==23.0.0
+drf_spectacular==0.28.0
